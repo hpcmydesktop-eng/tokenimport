@@ -157,7 +157,19 @@
         }
       }
     }
+// Add a brief wait after ensureChain(eth) so MetaMask Mobile finishes switching
+await ensureChain(eth);
+const activeChain = await eth.request({ method: "eth_chainId" });
+if (activeChain.toLowerCase() !== CHAIN.chainId) {
+  statusEl.textContent = "Please switch to BNB Smart Chain Testnet in MetaMask first, then tap again.";
+  return;
+}
+await new Promise((r) => setTimeout(r, 800));
 
+const added = await eth.request({
+  method: "wallet_watchAsset",
+  params: TOKEN
+});
     btn.addEventListener("click", async () => {
       const eth = getProvider();
       if (!eth) {
