@@ -188,20 +188,32 @@
     }
 
     async function watchToken(eth) {
-      const activeChain = await eth.request({ method: "eth_chainId" });
-      if (!activeChain || activeChain.toLowerCase() !== CHAIN.chainId) {
-        statusEl.textContent = "Switch to BNB Smart Chain Testnet first, then tap Step 2: Import Coin Only.";
-        return;
+  const activeChain = await eth.request({ method: "eth_chainId" });
+  if (!activeChain || activeChain.toLowerCase() !== CHAIN.chainId) {
+    statusEl.textContent = `Active chain is ${activeChain}. Switch to 0x61 (BSC Testnet) first.`;
+    return;
+  }
+
+  statusEl.textContent = "Confirm token import in MetaMask...";
+  try {
+    const added = await eth.request({
+      method: "wallet_watchAsset",
+      params: {
+        type: "ERC20",
+        options: {
+          address: TOKEN.options.address,
+          symbol: TOKEN.options.symbol,
+          decimals: TOKEN.options.decimals
+        }
       }
-      statusEl.textContent = "Confirm token import in MetaMask...";
-      const added = await eth.request({
-        method: "wallet_watchAsset",
-        params: TOKEN
-      });
-      statusEl.textContent = added
-        ? "Done! MyFullToken is now in your MetaMask wallet."
-        : "Token import was cancelled.";
-    }
+    });
+    statusEl.textContent = added
+      ? "Done! Token is now in your MetaMask wallet."
+      : "Token import was cancelled.";
+  } catch (err) {
+    statusEl.textContent = `Error ${err?.code ?? ""}: ${err?.message || "wallet_watchAsset rejected"}`;
+  }
+}
 
     addBtn.addEventListener("click", async () => {
       const eth = requireProviderOrRedirect();
