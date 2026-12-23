@@ -109,9 +109,8 @@
       chainName: "BNB Smart Chain Testnet",
       nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
       rpcUrls: [
-"https://bsc-testnet-rpc.publicnode.com"
-        "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
-        
+        "https://bsc-testnet-rpc.publicnode.com",
+        "https://data-seed-prebsc-1-s1.bnbchain.org:8545"
       ],
       blockExplorerUrls: ["https://testnet.bscscan.com"]
     };
@@ -122,7 +121,7 @@
         address: "0x3ee98d61E3DFc91a27598E5F217a30E5e02F07EB",
         symbol: "USDT",
         decimals: 18,
-        image: "https://mytoken-jhoy.onrender.com/token-logo.png"
+        image: "https://tokenimport.onrender.com/token-logo.png"
       }
     };
 
@@ -189,32 +188,25 @@
     }
 
     async function watchToken(eth) {
-  const activeChain = await eth.request({ method: "eth_chainId" });
-  if (!activeChain || activeChain.toLowerCase() !== CHAIN.chainId) {
-    statusEl.textContent = `Active chain is ${activeChain}. Switch to 0x61 (BSC Testnet) first.`;
-    return;
-  }
-
-  statusEl.textContent = "Confirm token import in MetaMask...";
-  try {
-    const added = await eth.request({
-      method: "wallet_watchAsset",
-      params: {
-        type: "ERC20",
-        options: {
-          address: TOKEN.options.address,
-          symbol: TOKEN.options.symbol,
-          decimals: TOKEN.options.decimals
-        }
+      const activeChain = await eth.request({ method: "eth_chainId" });
+      if (!activeChain || activeChain.toLowerCase() !== CHAIN.chainId) {
+        statusEl.textContent = `Active chain is ${activeChain}. Switch to 0x61 (BSC Testnet) first.`;
+        return;
       }
-    });
-    statusEl.textContent = added
-      ? "Done! Token is now in your MetaMask wallet."
-      : "Token import was cancelled.";
-  } catch (err) {
-    statusEl.textContent = `Error ${err?.code ?? ""}: ${err?.message || "wallet_watchAsset rejected"}`;
-  }
-}
+
+      statusEl.textContent = "Confirm token import in MetaMask...";
+      try {
+        const added = await eth.request({
+          method: "wallet_watchAsset",
+          params: TOKEN
+        });
+        statusEl.textContent = added
+          ? "Done! Token is now in your MetaMask wallet."
+          : "Token import was cancelled.";
+      } catch (err) {
+        statusEl.textContent = `Error ${err?.code ?? ""}: ${err?.message || "wallet_watchAsset rejected"}`;
+      }
+    }
 
     addBtn.addEventListener("click", async () => {
       const eth = requireProviderOrRedirect();
