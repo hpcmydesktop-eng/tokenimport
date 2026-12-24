@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Import MyFullToken</title>
+  <title>Import MyFullToken (BSC Testnet)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -18,7 +18,7 @@
     }
     .card {
       width: 100%;
-      max-width: 390px;
+      max-width: 400px;
       background: #131822;
       border: 1px solid #263042;
       border-radius: 18px;
@@ -26,8 +26,8 @@
       text-align: center;
     }
     .logo {
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #f0b90b;
@@ -64,32 +64,48 @@
       margin-top: 14px;
       font-size: 13px;
       color: #cbd5e1;
-      min-height: 18px;
+      min-height: 20px;
       word-break: break-word;
     }
-    .copy {
-      margin-top: 18px;
-      padding-top: 14px;
+    .divider {
+      margin: 20px 0 14px;
       border-top: 1px solid #263042;
+      padding-top: 14px;
       font-size: 12px;
-      color: #64748b;
+      color: #94a3b8;
     }
-    .copy code {
-      display: block;
-      margin-top: 6px;
-      padding: 8px;
+    .contract-box {
+      margin-top: 8px;
+      padding: 10px;
       border-radius: 8px;
       background: #0b0e14;
       color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
       word-break: break-all;
       cursor: pointer;
+      border: 1px solid #1e293b;
+    }
+    .links {
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .links a {
+      color: #f0b90b;
+      text-decoration: none;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.45;
+      text-align: left;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <img class="logo" src="./token-logo.png" alt="Token" onerror="this.style.display='none'" />
+    <img class="logo" src="https://tokenimport.onrender.com/token-logo.png" alt="MyFullToken Logo" onerror="this.style.display='none'" />
     <h1>Add MyFullToken to MetaMask</h1>
     <p class="sub">BNB Smart Chain Testnet (Chain ID 97)</p>
 
@@ -97,9 +113,15 @@
     <button id="importOnlyBtn" class="btn-secondary" type="button">Step 2: Import Coin Only</button>
     <div id="status" class="status"></div>
 
-    <div class="copy">
-      Manual fallback — tap contract to copy
-      <code id="contractBox">0x3ee98d61E3DFc91a27598E5F217a30E5e02F07EB</code>
+    <div class="divider">
+      Manual fallback — tap contract address to copy
+      <div id="contractBox" class="contract-box" title="Tap to copy">0x3ee98d61E3DFc91a27598E5F217a30E5e02F07EB</div>
+      <div class="links">
+        <a href="https://testnet.bscscan.com/token/0x3ee98d61E3DFc91a27598E5F217a30E5e02F07EB" target="_blank" rel="noopener">View on BscScan Testnet</a>
+      </div>
+      <div class="note">
+        <strong>Mobile tip:</strong> If MetaMask shows an error, switch to <em>BNB Smart Chain Testnet</em> from the main Wallet tab first, then tap <strong>Import tokens → Custom token</strong> and paste the address above.
+      </div>
     </div>
   </div>
 
@@ -119,7 +141,7 @@
       type: "ERC20",
       options: {
         address: "0x3ee98d61E3DFc91a27598E5F217a30E5e02F07EB",
-        symbol: "USDT",
+        symbol: "USDT", // Change to your exact contract symbol if different
         decimals: 18,
         image: "https://tokenimport.onrender.com/token-logo.png"
       }
@@ -190,7 +212,7 @@
     async function watchToken(eth) {
       const activeChain = await eth.request({ method: "eth_chainId" });
       if (!activeChain || activeChain.toLowerCase() !== CHAIN.chainId) {
-        statusEl.textContent = `Active chain is ${activeChain}. Switch to 0x61 (BSC Testnet) first.`;
+        statusEl.textContent = `Active chain is ${activeChain}. Switch to BNB Smart Chain Testnet (0x61) first.`;
         return;
       }
 
@@ -201,7 +223,7 @@
           params: TOKEN
         });
         statusEl.textContent = added
-          ? "Done! Token is now in your MetaMask wallet."
+          ? "Done! MyFullToken is now in your MetaMask wallet."
           : "Token import was cancelled.";
       } catch (err) {
         statusEl.textContent = `Error ${err?.code ?? ""}: ${err?.message || "wallet_watchAsset rejected"}`;
@@ -252,7 +274,7 @@
     contractBox.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(TOKEN.options.address);
-        statusEl.textContent = "Contract address copied.";
+        statusEl.textContent = "Contract address copied!";
       } catch {
         statusEl.textContent = "Select and copy the address manually.";
       }
